@@ -1,0 +1,51 @@
+{
+  "model_name": "geovision-eurosat",
+  "version": "1.0.0",
+  "architecture": "ResNet18",
+  "dataset": "EuroSAT (Sentinel-2 RGB)",
+  "fast_demo_mode": true,
+  "num_train_samples": 1750,
+  "num_val_samples": 375,
+  "num_test_samples": 375,
+  "class_names": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "category_map": {
+    "AnnualCrop": "Agriculture",
+    "PermanentCrop": "Agriculture",
+    "Pasture": "Agriculture",
+    "Forest": "Ecology",
+    "HerbaceousVegetation": "Ecology",
+    "River": "Water Body",
+    "SeaLake": "Water Body",
+    "Highway": "Infrastructure",
+    "Industrial": "Urban / Industrial",
+    "Residential": "Urban / Residential"
+  },
+  "image_size": 128,
+  "normalize_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "normalize_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "dropout": 0.3,
+  "test_accuracy": 0.9093,
+  "test_macro_f1": 0.91,
+  "test_top2_accuracy": 0.9867,
+  "test_macro_roc_auc": 0.9947,
+  "trained_at_utc": "2026-12-26T13:08:34.623592+00:00"
+}

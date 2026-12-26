@@ -1,0 +1,30 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment & Database
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Large downloaded data & generated checkpoints
+data/*
+!data/.gitkeep
+# Keep trained artifacts tracked so cloud platforms (Render / HF Spaces) can load them
+# artifacts/*
+# !artifacts/.gitkeep
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db

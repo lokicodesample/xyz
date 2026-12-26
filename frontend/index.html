@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoVision AI — Image & Video Satellite Intelligence</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --border: #1f2937;
+      --text: #e5e7eb; --muted: #9ca3af; --accent: #38bdf8;
+      --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh; padding: 24px;
+    }
+    .container { max-width: 1220px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    h1 { font-size: 1.7rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; background: #0f172a; border: 1px solid var(--border); }
+    .badge.ok { border-color: var(--green); color: #6ee7b7; }
+    .badge.warn { border-color: var(--amber); color: #fcd34d; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 10px 18px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: transparent; }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(17, 24, 39, 0.92); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: #f3f4f6; }
+    .dropzone {
+      border: 2px dashed #334155; border-radius: 12px; padding: 26px; text-align: center;
+      cursor: pointer; transition: 0.2s; background: #0f172a;
+    }
+    .dropzone:hover, .dropzone.active { border-color: var(--accent); background: #0c1f35; }
+    .btn {
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none;
+      border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 0.92rem;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.secondary { background: #1f2937; border: 1px solid #374151; }
+    .preview-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .img-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .img-box img, video { max-width: 100%; max-height: 240px; border-radius: 6px; object-fit: contain; }
+    .img-box span { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .result-hero {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px;
+      border-radius: 10px; background: #0f172a; border: 1px solid #1e3a5f; margin-bottom: 14px;
+    }
+    .result-class { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+    .bar-row { margin-bottom: 10px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #3b82f6); border-radius: 999px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .val { font-size: 1.4rem; font-weight: 700; color: #f9fafb; }
+    .kpi .lbl { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+    .pill.ok { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .pill.review { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .ood-banner {
+      background: rgba(239,68,68,0.15); border: 1px solid var(--red); color: #fca5a5;
+      padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; margin-bottom: 12px;
+    }
+    .transition-chip {
+      display: inline-block; background: #1e293b; border: 1px solid #334155;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; margin: 3px 6px 3px 0;
+    }
+    .timeline-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .frame-card {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+      font-size: 0.76rem;
+    }
+    .frame-card img { width: 100%; border-radius: 6px; display: block; margin-bottom: 6px; }
+    .frame-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .controls { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    input[type="text"], input[type="number"], select {
+      background: #0f172a; color: var(--text); border: 1px solid #334155;
+      border-radius: 8px; padding: 8px 10px; font-size: 0.85rem;
+    }
+    .status-msg { margin-top: 10px; font-size: 0.84rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>GeoVision AI — Image & Video Satellite Intelligence</h1>
+        <div class="subtitle">ResNet-18 Transfer Learning • Grad-CAM Explainability • Drone/Flyover Video Analytics • SQLAlchemy DB</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="healthBadge" class="badge">Checking API...</span>
+        <a href="/docs" target="_blank" class="btn secondary" style="text-decoration:none;">Swagger Docs</a>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button id="tabImage" class="tab-btn active" onclick="switchTab('image')">🖼️ Image Analysis</button>
+      <button id="tabVideo" class="tab-btn" onclick="switchTab('video')">🎬 Video / Flyover Analysis</button>
+    </div>
+
+    <!-- === IMAGE TAB === -->
+    <div id="imageSection" class="grid">
+      <div class="card">
+        <h2>1. Upload Satellite Image</h2>
+        <div id="dropzone" class="dropzone">
+          <p style="font-size:1rem; margin-bottom:6px;">Drop a satellite image here or click to browse</p>
+          <p style="font-size:0.8rem; color:var(--muted);">Supports PNG, JPG, WEBP (EuroSAT / Google Maps Screenshot)</p>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </div>
+        <div class="controls">
+          <label style="font-size:0.85rem; color:var(--muted);">
+            <input id="gradcamToggle" type="checkbox" checked /> Generate Grad-CAM Heatmap
+          </label>
+          <button id="predictBtn" class="btn" disabled>Analyze Image</button>
+        </div>
+        <div class="preview-row">
+          <div class="img-box">
+            <img id="origPreview" alt="Original preview" style="display:none;" />
+            <span id="origPlaceholder">Original Image</span>
+          </div>
+          <div class="img-box">
+            <img id="camPreview" alt="Grad-CAM overlay" style="display:none;" />
+            <span id="camPlaceholder">Grad-CAM Explanation</span>
+          </div>
+        </div>
+        <div id="uploadMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Prediction & Explainability</h2>
+        <div id="resultEmpty" style="color:var(--muted); font-size:0.9rem; padding: 24px 0;">
+          Upload an image and click <strong>Analyze Image</strong> to run real-time PyTorch inference and store the result in the SQL database.
+        </div>
+        <div id="resultBox" style="display:none;">
+          <div class="result-hero">
+            <div>
+              <div style="font-size:0.78rem; color:var(--muted);">Predicted Land-Use Class</div>
+              <div id="predClass" class="result-class">-</div>
+              <div id="predCategory" style="font-size:0.85rem; color:#93c5fd;"></div>
+            </div>
+            <div style="text-align:right;">
+              <div id="predConf" style="font-size:1.5rem; font-weight:700;">-</div>
+              <div id="predReview"></div>
+              <div id="predLatency" style="font-size:0.75rem; color:var(--muted); margin-top:4px;"></div>
+            </div>
+          </div>
+          <div id="topKBars"></div>
+          <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:16px;">
+            <div style="font-size:0.85rem; font-weight:600; margin-bottom:8px;">Human-in-the-Loop Feedback (Saved to DB)</div>
+            <div class="controls" style="margin-top:0;">
+              <select id="actualClassSelect">
+                <option value="AnnualCrop">AnnualCrop</option>
+                <option value="Forest">Forest</option>
+                <option value="HerbaceousVegetation">HerbaceousVegetation</option>
+                <option value="Highway">Highway</option>
+                <option value="Industrial">Industrial</option>
+                <option value="Pasture">Pasture</option>
+                <option value="PermanentCrop">PermanentCrop</option>
+                <option value="Residential">Residential</option>
+                <option value="River">River</option>
+                <option value="SeaLake">SeaLake</option>
+              </select>
+              <input id="reviewerInput" type="text" placeholder="Reviewer name" value="professor_kct" />
+              <button id="feedbackBtn" class="btn secondary">Submit Feedback</button>
+            </div>
+            <div id="fbMsg" class="status-msg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === VIDEO TAB === -->
+    <div id="videoSection" style="display:none;">
+      <div class="grid">
+        <div class="card">
+          <h2>1. Upload Aerial / Drone Flyover Video</h2>
+          <div id="videoDrop" class="dropzone">
+            <p style="font-size:1rem; margin-bottom:6px;">Drop an MP4 / AVI / MOV / WEBM video here or click to browse</p>
+            <p style="font-size:0.8rem; color:var(--muted);">Samples frames via OpenCV • Detects terrain changes • Optional Grad-CAM per frame</p>
+            <input id="videoInput" type="file" accept="video/*" hidden />
+          </div>
+          <div class="controls">
+            <label style="font-size:0.82rem; color:var(--muted);">Sample every (sec):
+              <input id="sampleSec" type="number" step="0.5" min="0.2" max="10" value="1.0" style="width:70px; margin-left:4px;" />
+            </label>
+            <label style="font-size:0.82rem; color:var(--muted);">Max frames:
+              <input id="maxFrames" type="number" min="2" max="40" value="12" style="width:65px; margin-left:4px;" />
+            </label>
+            <label style="font-size:0.82rem; color:var(--muted);">
+              <input id="vidGradcam" type="checkbox" checked /> Grad-CAM
+            </label>
+            <button id="analyzeVideoBtn" class="btn" disabled>Analyze Video</button>
+          </div>
+          <div style="margin-top:14px; text-align:center; background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:10px;">
+            <video id="videoPlayer" controls style="display:none; width:100%;"></video>
+            <span id="vidPlaceholder" style="font-size:0.82rem; color:var(--muted);">Video Preview (run scripts/create_demo_video.py for a ready flyover MP4!)</span>
+          </div>
+          <div id="vidMsg" class="status-msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Video Flyover Summary & Transitions</h2>
+          <div id="vidResEmpty" style="color:var(--muted); font-size:0.9rem; padding:24px 0;">
+            Upload an aerial video and click <strong>Analyze Video</strong> to track land-use composition, terrain transitions, and entropy-based OOD checks.
+          </div>
+          <div id="vidResBox" style="display:none;">
+            <div id="oodBanner" class="ood-banner" style="display:none;">
+              ⚠️ <strong>Low-Certainty / Out-of-Distribution Warning:</strong> Average confidence is low or entropy is high — this video may contain non-satellite scenes.
+            </div>
+            <div class="result-hero">
+              <div>
+                <div style="font-size:0.78rem; color:var(--muted);">Dominant Terrain</div>
+                <div id="vidDomClass" class="result-class">-</div>
+                <div id="vidDomMeta" style="font-size:0.84rem; color:#93c5fd;"></div>
+              </div>
+              <div style="text-align:right;">
+                <div id="vidAvgConf" style="font-size:1.5rem; font-weight:700;">-</div>
+                <div id="vidLatency" style="font-size:0.76rem; color:var(--muted);"></div>
+              </div>
+            </div>
+            <div style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">Land-Use Composition (% of video):</div>
+            <div id="vidBreakdown"></div>
+            <div style="font-size:0.84rem; font-weight:600; margin:12px 0 6px;">Detected Terrain Transitions:</div>
+            <div id="vidTransitions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="timelineCard" class="card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin-bottom:0;">3. Live Annotated AI Video Player (Original + HUD | Grad-CAM)</h2>
+          <a id="downloadMp4Btn" href="#" download class="btn secondary" style="display:none; text-decoration:none;">⬇ Download Annotated MP4</a>
+        </div>
+
+        <div style="background:#0f172a; border:1px solid #1e3a5f; border-radius:12px; padding:14px; margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div id="playerHudClass" style="font-size:1.35rem; font-weight:700; color:var(--accent);">-</div>
+              <div id="playerHudMeta" style="font-size:0.82rem; color:var(--muted);">-</div>
+            </div>
+            <div id="playerHudTrans" class="pill review" style="display:none;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="text-align:center;">
+              <img id="playerOrigImg" alt="Live frame" style="width:100%; max-height:300px; object-fit:contain; border-radius:8px; border:1px solid var(--border);" />
+              <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">LIVE VIDEO FRAME</div>
+            </div>
+            <div style="text-align:center;">
+              <img id="playerCamImg" alt="Live Grad-CAM" style="width:100%; max-height:300px; object-fit:contain; border-radius:8px; border:1px solid var(--border);" />
+              <div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">LIVE GRAD-CAM FOCUS</div>
+            </div>
+          </div>
+          <div class="bar-track" style="height:10px; margin:12px 0;">
+            <div id="playerConfBar" class="bar-fill" style="width:0%; transition:width 0.25s;"></div>
+          </div>
+          <div class="controls" style="margin-top:0; justify-content:space-between;">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="playerPlayBtn" class="btn" style="padding:7px 14px;">▶ Play</button>
+              <button id="playerPrevBtn" class="btn secondary" style="padding:7px 12px;">◀</button>
+              <button id="playerNextBtn" class="btn secondary" style="padding:7px 12px;">▶|</button>
+            </div>
+            <input id="playerScrub" type="range" min="0" max="0" value="0" style="flex:1; margin:0 12px;" />
+            <span id="playerFrameLbl" style="font-size:0.8rem; color:var(--muted);">0 / 0</span>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.9rem; color:var(--muted); margin-bottom:8px;">All Sampled Frames Snapshot Grid</h3>
+        <div id="timelineGrid" class="timeline-grid"></div>
+      </div>
+    </div>
+
+    <!-- === SHARED DATABASE ANALYTICS === -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin-bottom:0;">Live SQL Database Analytics & History</h2>
+        <button id="refreshBtn" class="btn secondary">Refresh DB</button>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div id="kpiTotal" class="val">0</div><div class="lbl">Image Predictions</div></div>
+        <div class="kpi"><div id="kpiVideos" class="val">0</div><div class="lbl">Videos Analyzed</div></div>
+        <div class="kpi"><div id="kpiConf" class="val">0%</div><div class="lbl">Avg Image Conf</div></div>
+        <div class="kpi"><div id="kpiLat" class="val">0 ms</div><div class="lbl">Avg Image Latency</div></div>
+        <div class="kpi"><div id="kpiAcc" class="val">N/A</div><div class="lbl">Live Feedback Acc</div></div>
+      </div>
+      <h3 style="font-size:0.9rem; margin:8px 0; color:var(--accent);">Recent Video Flyover Analyses</h3>
+      <div style="overflow-x:auto; margin-bottom:18px;">
+        <table>
+          <thead><tr><th>ID</th><th>Video</th><th>Duration</th><th>Frames</th><th>Dominant Class</th><th>Avg Conf</th><th>Transitions</th><th>Latency</th></tr></thead>
+          <tbody id="videoHistBody"><tr><td colspan="8" style="color:var(--muted);">No video analyses logged yet.</td></tr></tbody>
+        </table>
+      </div>
+      <h3 style="font-size:0.9rem; margin:8px 0; color:var(--accent);">Recent Image Predictions</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>ID</th><th>File</th><th>Predicted Class</th><th>Category</th><th>Confidence</th><th>Status</th><th>Latency</th><th>Timestamp (UTC)</th></tr></thead>
+          <tbody id="historyBody"><tr><td colspan="8" style="color:var(--muted);">No predictions logged yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedFile = null;
+    let selectedVideo = null;
+    let lastPredictionId = null;
+
+    function switchTab(tab) {
+      document.getElementById('imageSection').style.display = tab === 'image' ? 'grid' : 'none';
+      document.getElementById('videoSection').style.display = tab === 'video' ? 'block' : 'none';
+      document.getElementById('tabImage').classList.toggle('active', tab === 'image');
+      document.getElementById('tabVideo').classList.toggle('active', tab === 'video');
+    }
+
+    // --- IMAGE UPLOAD ---
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const predictBtn = document.getElementById('predictBtn');
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('active'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('active'));
+    dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('active'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+    function handleFile(file) {
+      selectedFile = file;
+      predictBtn.disabled = false;
+      const url = URL.createObjectURL(file);
+      origPreview.src = url; origPreview.style.display = 'inline-block';
+      origPlaceholder.textContent = file.name;
+      camPreview.style.display = 'none'; camPlaceholder.textContent = 'Grad-CAM Explanation';
+      uploadMsg.textContent = `Selected ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    }
+
+    predictBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+      predictBtn.disabled = true; predictBtn.textContent = 'Analyzing...';
+      const form = new FormData(); form.append('file', selectedFile);
+      try {
+        const res = await fetch(`/predict?top_k=5&include_gradcam=${gradcamToggle.checked}`, { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+        lastPredictionId = data.id;
+        resultEmpty.style.display = 'none'; resultBox.style.display = 'block';
+        predClass.textContent = data.predicted_class;
+        predCategory.textContent = `Category: ${data.land_use_category} • DB ID #${data.id}`;
+        predConf.textContent = `${(data.confidence * 100).toFixed(2)}%`;
+        predLatency.textContent = `Latency: ${data.latency_ms} ms`;
+        predReview.innerHTML = data.needs_review ? '<span class="pill review">Review Recommended</span>' : '<span class="pill ok">High Confidence</span>';
+        actualClassSelect.value = data.predicted_class;
+        if (data.gradcam_image_base64) {
+          camPreview.src = `data:image/png;base64,${data.gradcam_image_base64}`;
+          camPreview.style.display = 'inline-block';
+          camPlaceholder.textContent = 'Grad-CAM Focus Heatmap';
+        }
+        topKBars.innerHTML = data.top_k.map(item => `
+          <div class="bar-row">
+            <div class="bar-label"><span>${item.label} <span style="color:var(--muted);">(${item.category})</span></span><span>${(item.probability*100).toFixed(2)}%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(item.probability*100).toFixed(1)}%"></div></div>
+          </div>`).join('');
+        uploadMsg.textContent = `Logged to database as record #${data.id}.`;
+        loadDatabase();
+      } catch (err) { uploadMsg.textContent = `Error: ${err.message}`; }
+      finally { predictBtn.disabled = false; predictBtn.textContent = 'Analyze Image'; }
+    });
+
+    feedbackBtn.addEventListener('click', async () => {
+      if (!lastPredictionId) return;
+      const res = await fetch(`/predictions/${lastPredictionId}/feedback`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ actual_class: actualClassSelect.value, reviewer_name: reviewerInput.value || 'anonymous' })
+      });
+      const data = await res.json();
+      fbMsg.textContent = res.ok ? `Feedback saved! ${data.is_correct ? 'CORRECT' : 'CORRECTION RECORDED'}` : `Error: ${data.detail}`;
+      loadDatabase();
+    });
+
+    // --- VIDEO UPLOAD ---
+    const videoDrop = document.getElementById('videoDrop');
+    const videoInput = document.getElementById('videoInput');
+    const analyzeVideoBtn = document.getElementById('analyzeVideoBtn');
+    videoDrop.addEventListener('click', () => videoInput.click());
+    videoDrop.addEventListener('dragover', e => { e.preventDefault(); videoDrop.classList.add('active'); });
+    videoDrop.addEventListener('dragleave', () => videoDrop.classList.remove('active'));
+    videoDrop.addEventListener('drop', e => { e.preventDefault(); videoDrop.classList.remove('active'); if (e.dataTransfer.files.length) handleVideo(e.dataTransfer.files[0]); });
+    videoInput.addEventListener('change', () => { if (videoInput.files.length) handleVideo(videoInput.files[0]); });
+
+    function handleVideo(file) {
+      selectedVideo = file;
+      analyzeVideoBtn.disabled = false;
+      videoPlayer.src = URL.createObjectURL(file);
+      videoPlayer.style.display = 'block';
+      vidPlaceholder.textContent = `${file.name} (${(file.size/(1024*1024)).toFixed(2)} MB)`;
+      vidMsg.textContent = `Ready to analyze ${file.name}`;
+    }
+
+    analyzeVideoBtn.addEventListener('click', async () => {
+      if (!selectedVideo) return;
+      analyzeVideoBtn.disabled = true; analyzeVideoBtn.textContent = 'Analyzing Frames...';
+      vidMsg.textContent = 'Extracting frames with OpenCV & running ResNet-18 inference...';
+      const form = new FormData(); form.append('file', selectedVideo);
+      const q = `sample_every_sec=${sampleSec.value}&max_frames=${maxFrames.value}&include_gradcam=${vidGradcam.checked}`;
+      try {
+        const res = await fetch(`/predict/video?${q}`, { method: 'POST', body: form });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || 'Video analysis failed');
+        vidResEmpty.style.display = 'none'; vidResBox.style.display = 'block';
+        oodBanner.style.display = d.ood_warning ? 'block' : 'none';
+        vidDomClass.textContent = d.dominant_class;
+        vidDomMeta.textContent = `${d.dominant_category} • ${d.duration_sec}s • ${d.frames_sampled} frames sampled • DB ID #${d.id}`;
+        vidAvgConf.textContent = `${(d.avg_confidence * 100).toFixed(1)}%`;
+        vidLatency.textContent = `Total: ${d.total_latency_ms} ms`;
+
+        vidBreakdown.innerHTML = Object.entries(d.class_breakdown).map(([cls, pct]) => `
+          <div class="bar-row">
+            <div class="bar-label"><span>${cls}</span><span>${pct}%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>`).join('');
+
+        vidTransitions.innerHTML = d.transitions.length
+          ? d.transitions.map(t => `<span class="transition-chip">⏱ ${t.timestamp_sec}s: ${t.from_class} → <strong>${t.to_class}</strong></span>`).join('')
+          : '<span style="font-size:0.82rem; color:var(--muted);">Consistent terrain across entire video (no transitions detected).</span>';
+
+        timelineCard.style.display = 'block';
+        if (d.annotated_video_url) {
+          downloadMp4Btn.href = d.annotated_video_url;
+          downloadMp4Btn.style.display = 'inline-block';
+        } else {
+          downloadMp4Btn.style.display = 'none';
+        }
+        initAnnotatedPlayer(d.timeline);
+
+        timelineGrid.innerHTML = d.timeline.map((f, idx) => `
+          <div class="frame-card" style="cursor:pointer;" onclick="jumpPlayer(${idx})">
+            <div class="frame-pair">
+              <img src="data:image/png;base64,${f.thumbnail_base64}" alt="frame" />
+              ${f.gradcam_base64 ? `<img src="data:image/png;base64,${f.gradcam_base64}" alt="cam" />` : ''}
+            </div>
+            <div><strong>${f.timestamp_sec}s</strong> • ${f.predicted_class}</div>
+            <div style="color:${f.needs_review ? '#fcd34d' : '#6ee7b7'};">${(f.confidence*100).toFixed(1)}% • H=${f.entropy.toFixed(2)}</div>
+          </div>`).join('');
+
+        vidMsg.textContent = `Completed & saved to SQL video_analysis_logs as #${d.id}.`;
+        loadDatabase();
+      } catch (e) { vidMsg.textContent = `Error: ${e.message}`; }
+      finally { analyzeVideoBtn.disabled = false; analyzeVideoBtn.textContent = 'Analyze Video'; }
+    });
+
+    async function checkHealth() {
+      try {
+        const data = await (await fetch('/health')).json();
+        healthBadge.className = data.status === 'healthy' ? 'badge ok' : 'badge warn';
+        healthBadge.textContent = data.status === 'healthy'
+          ? `Healthy • ${data.model_version} • ${data.device.toUpperCase()} • ${data.database_backend}`
+          : `Degraded (Model: ${data.model_loaded}, DB: ${data.database_connected})`;
+      } catch { healthBadge.className = 'badge warn'; healthBadge.textContent = 'API Unreachable'; }
+    }
+
+    async function loadDatabase() {
+      const [stats, hist, vids] = await Promise.all([
+        fetch('/stats').then(r => r.json()),
+        fetch('/predictions?limit=12').then(r => r.json()),
+        fetch('/videos?limit=8').then(r => r.json()),
+      ]);
+      kpiTotal.textContent = stats.total_predictions;
+      kpiVideos.textContent = stats.total_videos_analyzed || 0;
+      kpiConf.textContent = `${(stats.avg_confidence * 100).toFixed(1)}%`;
+      kpiLat.textContent = `${stats.avg_latency_ms} ms`;
+      kpiAcc.textContent = stats.live_accuracy !== null ? `${(stats.live_accuracy * 100).toFixed(1)}%` : 'N/A';
+
+      videoHistBody.innerHTML = vids.items.length
+        ? vids.items.map(v => `<tr>
+            <td>#${v.id}</td><td>${v.filename}</td><td>${v.duration_sec}s</td><td>${v.frames_sampled}</td>
+            <td><strong>${v.dominant_class}</strong></td><td>${(v.avg_confidence*100).toFixed(1)}%</td>
+            <td>${v.transitions.length}</td><td>${v.total_latency_ms} ms</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" style="color:var(--muted);">No video analyses logged yet.</td></tr>';
+
+      historyBody.innerHTML = hist.items.length
+        ? hist.items.map(r => `<tr>
+            <td>#${r.id}</td><td>${r.filename}</td><td><strong>${r.predicted_class}</strong></td>
+            <td>${r.land_use_category}</td><td>${(r.confidence*100).toFixed(2)}%</td>
+            <td>${r.needs_review ? '<span class="pill review">Review</span>' : '<span class="pill ok">OK</span>'}</td>
+            <td>${r.latency_ms} ms</td><td>${new Date(r.created_at).toISOString().replace('T',' ').slice(0,19)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" style="color:var(--muted);">No predictions logged yet.</td></tr>';
+    }
+
+    let playerFrames = [];
+    let playerIdx = 0;
+    let playerTimer = null;
+
+    function renderPlayerFrame(i) {
+      if (!playerFrames.length) return;
+      playerIdx = Math.max(0, Math.min(i, playerFrames.length - 1));
+      const f = playerFrames[playerIdx];
+      const prev = playerIdx > 0 ? playerFrames[playerIdx - 1] : null;
+      playerOrigImg.src = `data:image/png;base64,${f.thumbnail_base64}`;
+      playerCamImg.src = f.gradcam_base64 ? `data:image/png;base64,${f.gradcam_base64}` : playerOrigImg.src;
+      playerHudClass.textContent = `${f.predicted_class} (${f.land_use_category})`;
+      playerHudMeta.textContent = `Time: ${f.timestamp_sec}s • Confidence: ${(f.confidence*100).toFixed(1)}% • Entropy H=${f.entropy.toFixed(2)}`;
+      playerConfBar.style.width = `${(f.confidence*100).toFixed(1)}%`;
+      playerConfBar.style.background = f.needs_review ? '#f59e0b' : 'linear-gradient(90deg, #10b981, #38bdf8)';
+      if (prev && prev.predicted_class !== f.predicted_class) {
+        playerHudTrans.style.display = 'inline-block';
+        playerHudTrans.textContent = `⚡ TRANSITION: ${prev.predicted_class} → ${f.predicted_class}`;
+      } else {
+        playerHudTrans.style.display = 'none';
+      }
+      playerScrub.value = playerIdx;
+      playerFrameLbl.textContent = `${playerIdx + 1} / ${playerFrames.length} (${f.timestamp_sec}s)`;
+    }
+
+    function stopPlayer() {
+      if (playerTimer) { clearInterval(playerTimer); playerTimer = null; }
+      playerPlayBtn.textContent = '▶ Play';
+    }
+
+    function initAnnotatedPlayer(frames) {
+      stopPlayer();
+      playerFrames = frames || [];
+      playerScrub.max = Math.max(0, playerFrames.length - 1);
+      renderPlayerFrame(0);
+      if (playerFrames.length > 1) {
+        playerPlayBtn.textContent = '⏸ Pause';
+        playerTimer = setInterval(() => {
+          renderPlayerFrame((playerIdx + 1) % playerFrames.length);
+        }, 850);
+      }
+    }
+
+    function jumpPlayer(i) { stopPlayer(); renderPlayerFrame(i); }
+
+    playerPlayBtn.addEventListener('click', () => {
+      if (!playerFrames.length) return;
+      if (playerTimer) { stopPlayer(); }
+      else {
+        playerPlayBtn.textContent = '⏸ Pause';
+        playerTimer = setInterval(() => renderPlayerFrame((playerIdx + 1) % playerFrames.length), 850);
+      }
+    });
+    playerPrevBtn.addEventListener('click', () => { stopPlayer(); renderPlayerFrame(playerIdx - 1); });
+    playerNextBtn.addEventListener('click', () => { stopPlayer(); renderPlayerFrame(playerIdx + 1); });
+    playerScrub.addEventListener('input', () => { stopPlayer(); renderPlayerFrame(parseInt(playerScrub.value, 10)); });
+
+    refreshBtn.addEventListener('click', loadDatabase);
+    checkHealth(); loadDatabase();
+  </script>
+</body>
+</html>
