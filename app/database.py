@@ -9,10 +9,13 @@ from app.config import get_settings
 
 settings = get_settings()
 
-# Render / Heroku sometimes supply legacy 'postgres://' URLs; SQLAlchemy 2.0 requires 'postgresql://'
+# Normalize Render / Heroku PostgreSQL URLs for SQLAlchemy 2.0+ / 2.1+
+# SQLAlchemy 2.1 defaults bare 'postgresql://' to psycopg (v3), while we install psycopg2-binary.
 db_url = settings.database_url
 if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
+    db_url = db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif db_url.startswith("postgresql://"):
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 connect_args = {}
 if db_url.startswith("sqlite"):
